@@ -2,6 +2,8 @@
 
 A production-quality REST API built to demonstrate comprehensive test automation patterns. This project showcases **dual test coverage** with both **Playwright** and **Cypress** testing the same API endpoints — a pattern commonly used in enterprise QA environments.
 
+It also serves as a reference for production test-automation patterns relevant to forward-deployed engineering: CI quality gates, enforced coverage thresholds, and the same behavioral assertions maintained across two E2E frameworks.
+
 ## What This Demonstrates
 
 | Pattern | Implementation |
@@ -27,6 +29,33 @@ A production-quality REST API built to demonstrate comprehensive test automation
 - **Unit Tests:** Jest, Supertest
 - **E2E Tests:** Playwright, Cypress
 - **CI:** GitHub Actions
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Suites["Test Suites"]
+        J["Jest + Supertest (unit)"]
+        P["Playwright (API)"]
+        C["Cypress (API)"]
+    end
+
+    CI["GitHub Actions CI<br/>Node 18/20/22 matrix"] --> J
+    CI --> P
+    CI --> C
+
+    subgraph Server["Express Server"]
+        MW["Helmet / CORS /<br/>rate limiting"] --> AUTH["JWT auth middleware"]
+        AUTH --> VAL["Validation middleware"]
+        VAL --> R["Routes: /api/auth, /api/tasks"]
+        R --> STORE[("In-memory task store")]
+    end
+
+    J --> MW
+    P --> MW
+    C --> MW
+    SW["Swagger UI (/api-docs)"] -.documents.-> R
+```
 
 ## Quick Start
 
@@ -115,3 +144,11 @@ In enterprise environments, different teams often prefer different tools:
 - **Cypress** — Excellent developer experience, rich ecosystem
 
 This project proves I can write comprehensive tests in **both** frameworks and maintain quality across the stack.
+
+## Related
+
+- [developers-universe-1](https://github.com/developers-universe-1) — FDE profile: case studies, post-mortems, production AI evals
+- [agentic-revenue-intelligence](https://github.com/developers-universe-1/agentic-revenue-intelligence)
+- [agentic-sales-engine](https://github.com/developers-universe-1/agentic-sales-engine)
+- [agentic-outreach-engine](https://github.com/developers-universe-1/agentic-outreach-engine)
+- [agentic-demand-engine](https://github.com/developers-universe-1/agentic-demand-engine)
